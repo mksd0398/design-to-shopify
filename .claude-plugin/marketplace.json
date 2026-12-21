@@ -1,0 +1,11 @@
+{
+  "name": "design-to-shopify",
+  "owner": { "name": "mksd0398" },
+  "plugins": [
+    {
+      "name": "design-to-shopify",
+      "source": "./",
+      "description": "Design or website to Shopify conversion skill."
+    }
+  ]
+}

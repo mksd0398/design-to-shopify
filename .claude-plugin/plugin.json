@@ -1,0 +1,5 @@
+{
+  "name": "design-to-shopify",
+  "version": "1.0.0",
+  "description": "Rebuild a live website, a Claude design or an HTML mockup as an editable, translatable, update-safe Shopify store."
+}

@@ -1,0 +1,206 @@
+{% comment %}
+  Hero: art with text over it and separate mobile art. Example for the design-to-shopify skill.
+  Tokens (--ab-*) have fallbacks so it renders on an untouched theme.
+{% endcomment %}
+
+{%- liquid
+  assign s = section.settings
+  assign heading_tag = s.heading_tag
+  assign loading = 'lazy'
+  assign priority = 'auto'
+  if section.index == 1
+    assign loading = 'eager'
+    assign priority = 'high'
+  endif
+-%}
+
+<div
+  class="ab-hero ab-hero--{{ s.text_tone }}{% if s.fixed_side %} ab-hero--fixed-side{% endif %}"
+  style="
+    --ab-hero-ratio: {{ s.image.aspect_ratio | default: 2.4 }};
+    --ab-hero-ratio-mobile: {{ s.image_mobile.aspect_ratio | default: 0.75 }};
+    --ab-hero-shade: {{ s.shade | divided_by: 100.0 }};
+  "
+>
+  <div class="ab-hero__media">
+    {%- if s.image != blank -%}
+      <picture>
+        {%- if s.image_mobile != blank -%}
+          <source
+            media="(max-width: 749px)"
+            srcset="
+              {{ s.image_mobile | image_url: width: 480 }} 480w,
+              {{ s.image_mobile | image_url: width: 750 }} 750w,
+              {{ s.image_mobile | image_url: width: 1100 }} 1100w
+            "
+            sizes="100vw"
+            width="{{ s.image_mobile.width }}"
+            height="{{ s.image_mobile.height }}"
+          >
+        {%- endif -%}
+        {{
+          s.image
+          | image_url: width: 3000
+          | image_tag:
+            widths: '750, 1100, 1500, 2000, 3000',
+            sizes: '100vw',
+            loading: loading,
+            fetchpriority: priority,
+            class: 'ab-hero__image'
+        }}
+      </picture>
+    {%- else -%}
+      {{ 'hero-apparel-1' | placeholder_svg_tag: 'ab-hero__image' }}
+    {%- endif -%}
+  </div>
+
+  <div class="ab-hero__content">
+    {%- if s.label != blank -%}
+      <p class="ab-hero__label">{{ s.label | escape }}</p>
+    {%- endif -%}
+    {%- if s.title != blank -%}
+      <{{ heading_tag }} class="ab-hero__title">{{ s.title }}</{{ heading_tag }}>
+    {%- endif -%}
+    {%- if s.body != blank -%}
+      <div class="ab-hero__body">{{ s.body }}</div>
+    {%- endif -%}
+    {%- if s.button_label != blank and s.button_link != blank -%}
+      <a class="button ab-hero__button" href="{{ s.button_link }}">{{ s.button_label | escape }}</a>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .ab-hero {
+    display: grid;
+    color: var(--ab-color-text, #1a1a1a);
+  }
+
+  .ab-hero--light {
+    color: var(--ab-color-text-inverse, #fff);
+  }
+
+  .ab-hero__media,
+  .ab-hero__content {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+  }
+
+  .ab-hero__media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--ab-hero-ratio-mobile);
+    inline-size: 100%;
+  }
+
+  .ab-hero--light .ab-hero__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / var(--ab-hero-shade)));
+  }
+
+  .ab-hero__image {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .ab-hero__content {
+    position: relative;
+    z-index: 1;
+    align-self: end;
+    justify-self: start;
+    max-inline-size: 40rem;
+    padding: var(--ab-space-6, 1.5rem);
+    text-align: start;
+  }
+
+  /* Same physical side as in LTR, so text does not land on the subject of the photo */
+  [dir='rtl'] .ab-hero--fixed-side .ab-hero__content {
+    justify-self: end;
+  }
+
+  .ab-hero__label,
+  .ab-hero__title,
+  .ab-hero__body {
+    margin: 0 0 var(--ab-space-3, 0.75rem);
+    color: inherit;
+  }
+
+  .ab-hero__button {
+    min-block-size: 2.75rem;
+  }
+
+  @media screen and (min-width: 750px) {
+    .ab-hero__media {
+      aspect-ratio: var(--ab-hero-ratio);
+    }
+
+    .ab-hero__content {
+      padding: var(--ab-space-10, 2.5rem);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Example hero",
+  "tag": "section",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Mobile image",
+      "info": "Portrait. When empty, the main image is cropped to portrait."
+    },
+    { "type": "text", "id": "label", "label": "Small label" },
+    { "type": "inline_richtext", "id": "title", "label": "Heading", "default": "Heading" },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading level",
+      "info": "One H1 per page.",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" }
+      ],
+      "default": "h2"
+    },
+    { "type": "richtext", "id": "body", "label": "Text" },
+    { "type": "text", "id": "button_label", "label": "Button label" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    {
+      "type": "select",
+      "id": "text_tone",
+      "label": "Text color",
+      "options": [
+        { "value": "light", "label": "Light" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "light"
+    },
+    {
+      "type": "range",
+      "id": "shade",
+      "label": "Shade behind light text",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 40
+    },
+    {
+      "type": "checkbox",
+      "id": "fixed_side",
+      "label": "Keep text side in RTL",
+      "info": "On for photos with a subject. Off for flat art.",
+      "default": true
+    }
+  ],
+  "presets": [{ "name": "Example hero" }]
+}
+{% endschema %}
